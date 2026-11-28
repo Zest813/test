@@ -1,0 +1,16 @@
+Baseline model report
+Features: 26 RDKit molecular descriptors
+Train rows: 3023   Validation rows: 755
+Split: Bemis-Murcko scaffold split (no scaffold appears in both sets)
+
+[mean predictor (trivial baseline)]
+  RMSE=1.2189  MAE=0.9851  R2=-0.0035
+[linear regression]
+  RMSE=0.9829  MAE=0.7995  R2=0.3474
+[random forest]
+  RMSE=0.8714  MAE=0.6551  R2=0.4871
+
+Lower RMSE/MAE and higher R2 are better.
+The mean predictor is the reference any useful model must beat.
+Best model: random forest (validation RMSE=0.8714)
+Saved to: C:\Users\user\WorkBuddy\2026-11-28-22-06-50\test\lipophilicity\models\random_forest.joblib

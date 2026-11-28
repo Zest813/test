@@ -1,0 +1,15 @@
+{
+  "raw_rows": 4200,
+  "dropped_bad_exp": 2,
+  "dropped_extreme_exp": 1,
+  "dropped_missing_smiles": 1,
+  "dropped_too_long_smiles": 2,
+  "dropped_invalid_smiles": 2,
+  "dropped_conflicting_labels": 4,
+  "clean_rows": 3778,
+  "unique_scaffolds": 2214,
+  "train_rows": 3023,
+  "valid_rows": 755,
+  "train_scaffolds": 1770,
+  "valid_scaffolds": 444
+}
