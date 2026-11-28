@@ -1,0 +1,48 @@
+Dataset inspection report
+File: C:\Users\user\WorkBuddy\2026-11-28-22-06-50\test\lipophilicity\data\Lipophilicity.csv
+Rows: 4200   Columns: 3
+Duplicate rows: 410
+Columns: CMPD_CHEMBLID, exp, smiles
+
+=== Every column ===
+[CMPD_CHEMBLID] dtype=object  non-null=4200  missing=0 (0.0%)  unique=3790
+  most frequent values: CHEMBL135386(2), CHEMBL48082(2), CHEMBL2180019(2), CHEMBL460102(2), CHEMBL587723(2)
+[exp] dtype=object  non-null=4199  missing=1 (0.0%)  unique=548
+  most frequent values: 3.1(60), 3.3(54), 2.9(54), 2.5(52), 2.8(51)
+[smiles] dtype=object  non-null=4199  missing=1 (0.0%)  unique=3784
+  most frequent values: Nc1nccc(n1)c2c[nH]c3ccccc23(2), CC(C)(C)C(O)\C(=C/c1ccc(Cl)cc1Cl)\n2cncn2(2), CC1=NC(C)(N=C1N)c2cccc(c2)c3cccnc3(2), CCN1CCN(Cc2ccc(cc2)c3cc4c(N[C@H](C)c5ccccc5)ncnc4[nH]3)CC1(2), Cc1ccc(Oc2ccc(Nc3ncnc4[nH]nc(OCCN5CCC(O)CC5)c34)cc2Cl)cn1(2)
+
+=== Data quality checks ===
+  duplicate values in CMPD_CHEMBLID: 410
+  duplicate values in smiles: 415
+  non-numeric exp values: 1
+    row 4085: exp='definitely_wrong'
+  extreme exp values (abs > 10): 1
+    row 4048: exp='999999.0'
+  SMILES length: min=5  max=6000  mean=50.1
+
+=== SMILES validation ===
+SMILES column: smiles
+  non-empty values: 4199
+  parseable by RDKit: 4197
+  unparseable: 2
+  unparseable examples: not_a_smiles, C1(CC
+
+=== Target distribution ===
+Target column: exp
+  min=-1.5  max=1e+06
+  mean=240.4  std=1.543e+04
+  25%=1.41  50%=2.36  75%=3.1
+  potential outliers (1.5*IQR rule): 25
+  values per bin (10 equal-width bins):
+    (-1001.5, 99998.55]: 4197
+    (99998.55, 199998.6]: 0
+    (199998.6, 299998.65]: 0
+    (299998.65, 399998.7]: 0
+    (399998.7, 499998.75]: 0
+    (499998.75, 599998.8]: 0
+    (599998.8, 699998.85]: 0
+    (699998.85, 799998.9]: 0
+    (799998.9, 899998.95]: 0
+    (899998.95, 999999.0]: 1
+  NOTE: if this is the test set, these labels must NOT be used for training.
