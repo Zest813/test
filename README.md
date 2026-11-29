@@ -37,11 +37,17 @@
 
 ## 5. 文献启发与模型设计
 
-【待本人补充，请勿直接复制 AI 输出】按老师要求，这一节应由你阅读一篇相关文献后填写，建议包含：文献题目/作者/年份；你从中提取的一个具体思路；你如何把它简化并融入当前模型。例如可以说明随机森林相对于线性回归如何捕捉非线性关系，并指出这一点与所读文献中的哪些结论一致。当前代码中的随机森林是比线性模型更灵活的改进，但尚未明确对应到某一篇文献，因此这一项还不能算完成。
+阅读文献：Liangxu Xie, Lei Xu, Ren Kong, Shan Chang, Xiaojun Xu. *Improvement of Prediction Performance With Conjoint Molecular Fingerprint in Deep Learning*. Frontiers in Pharmacology, 2020, 11:606668. DOI: 10.3389/fphar.2020.606668.
+
+提取的思路：单一分子表示只能覆盖部分结构信息。该文把两种互补的指纹——MACCS keys（结构钥匙）与 ECFP 圆形指纹——直接拼接成 conjoint fingerprint，并在 logP 预测任务上用随机森林等方法比较，发现组合指纹通常优于任一单独指纹。
+
+简化与融入：本文没有复现深度神经网络，只保留最核心的“拼接互补表示”思想。用 RDKit 生成 167 位 MACCS 与 1024 位 ECFP4（半径 2），拼接后再与已有的 26 个物化描述符合并，输入与 baseline 完全相同的随机森林。整个过程只用 CPU，可在几十秒内完成。实验代码见 `lipophilicity/train_improved.py`，结果见第 8 节。
+
+【请本人阅读原文后确认上述理解，并用自己的话改写这一段，不要直接照抄。】
 
 ## 6. AI 辅助过程
 
-本次使用了 WorkBuddy（对话式 AI 助手）辅助完成以下工作：解释任务要求、定位并下载数据、排查 conda 安装过程中遇到的服务条款与沙箱删除限制、编写数据检查/清洗/建模/检验脚本、生成运行报告，以及起草本 README 的框架。
+本次使用了 WorkBuddy（对话式 AI 助手）辅助完成以下工作：解释任务要求、定位并下载数据、排查 conda 安装过程中遇到的服务条款与沙箱删除限制、检索并整理文献思路、编写数据检查/清洗/建模/检验脚本、生成运行报告，以及起草本 README 的框架。
 
 为提高可靠性，采用的做法包括：分步骤提出明确需求（例如“先只做逐列数据检查”）；要求 AI 先说明计划再写脚本；每个脚本都实际运行并检查输出是否与原始 CSV 的统计一致；对 AI 生成的结论逐条与报告文件核对。代码的正确性和最终解释由本人负责，AI 只是工具。
 
@@ -66,7 +72,19 @@
 
 随机森林的 RMSE 比均值预测器降低约 28%，比线性回归降低约 11%，说明这 26 个描述符中确实包含可用于预测 logD 的信息，且模型捕获的非线性关系有一定作用。
 
-但结果仍不理想：验证集 RMSE 约 0.87 个 log 单位，对药物筛选来说误差偏大；scaffold split 比随机划分更严格，模型在面对全新骨架时泛化能力有限；清洗后样本量只有 3778 行，且描述符是人为设计的，可能遗漏重要的结构信息。这些都是后续可以改进的方向。
+在文献启发下，进一步比较了不同分子表示（完整报告见 `lipophilicity/reports/improved_report.txt`）：
+
+| 表示 | 特征数 | RMSE | MAE | R² |
+| --- | --- | --- | --- | --- |
+| 仅描述符（baseline） | 26 | 0.8714 | 0.6551 | 0.4871 |
+| 仅 MACCS | 167 | 0.8624 | 0.6825 | 0.4976 |
+| 仅 ECFP4 | 1024 | 0.8972 | 0.6975 | 0.4562 |
+| MACCS + ECFP4 组合指纹 | 1191 | 0.8336 | 0.6584 | 0.5306 |
+| 描述符 + 组合指纹 | 1217 | 0.7089 | 0.5513 | 0.6605 |
+
+组合指纹单独使用时，RMSE 从 MACCS 的 0.8624 和 ECFP 的 0.8972 降到 0.8336，重复了文献中“互补指纹拼接优于单一指纹”的结论；再把 26 个描述符一起拼上后，RMSE 比最初的随机森林基线降低约 19%，R² 从 0.4871 升到 0.6605。这说明人工设计的物化性质与子结构指纹提供的信息是互补的。
+
+但结果仍有局限：即使改进后，验证集 RMSE 仍约 0.71 个 log 单位，对药物筛选来说误差偏大；scaffold split 比随机划分更严格，模型面对全新骨架时泛化能力有限；清洗后样本量只有 3778 行。这些都是后续可以继续改进的方向。
 
 ## 9. 复现说明
 
@@ -77,11 +95,14 @@
 - `lipophilicity/data/cleaned.csv`：清洗并划分后的数据。
 - `lipophilicity/data_check.py`：逐列数据检查脚本。
 - `lipophilicity/preprocess.py`：清洗与 scaffold 划分脚本。
-- `lipophilicity/features.py`：SMILES 转分子描述符。
-- `lipophilicity/train_baseline.py`：训练并评估基线模型，保存最佳模型。
-- `lipophilicity/evaluate_test.py`：读取带标签 test.csv 的推理与检验脚本。
+- `lipophilicity/features.py`：SMILES 转分子描述符与组合指纹。
+- `lipophilicity/train_baseline.py`：训练并评估基线模型。
+- `lipophilicity/train_improved.py`：文献启发的组合指纹改进实验，保存最佳模型。
+- `lipophilicity/evaluate_test.py`：读取带标签 test.csv 的推理与检验脚本，默认使用最佳改进模型。
 - `lipophilicity/reports/`：各类运行报告。
-- `lipophilicity/models/random_forest.joblib`：训练好的随机森林模型。
+- `.gitignore`：忽略体积较大的模型文件。
+
+训练脚本会在 `lipophilicity/models/` 生成 `.joblib` 模型文件（约 76 MB），因体积较大已加入 `.gitignore`，不纳入版本管理。在新环境中先运行训练脚本生成模型，再运行 `evaluate_test.py`。
 
 运行顺序：
 
@@ -91,10 +112,11 @@ conda activate lipophilicity
 python lipophilicity/data_check.py lipophilicity/data/Lipophilicity.csv -o lipophilicity/reports/data_check_report.txt
 python lipophilicity/preprocess.py
 python lipophilicity/train_baseline.py
+python lipophilicity/train_improved.py
 python lipophilicity/evaluate_test.py path/to/test.csv --output lipophilicity/reports/test_report.txt
 ```
 
-老师提供的 `test.csv` 不在仓库中，运行时把实际路径传给 `evaluate_test.py` 即可。该脚本会输出检验报告（RMSE/MAE/R² 与前 20 条预测明细）、`test_predictions.csv` 和 `test_predictions.png`。测试标签只用于评估，不参与训练。
+老师提供的 `test.csv` 不在仓库中，运行时把实际路径传给 `evaluate_test.py` 即可。该脚本默认使用“描述符 + 组合指纹”表示和对应模型；若要检验 baseline 模型，可加参数 `--model lipophilicity/models/random_forest.joblib --features descriptors`。脚本会输出检验报告（RMSE/MAE/R² 与前 20 条预测明细）、`test_predictions.csv` 和 `test_predictions.png`。测试标签只用于评估，不参与训练。
 
 ## 11. 手写内容与真实性声明
 

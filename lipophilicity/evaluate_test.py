@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
-from features import smiles_to_features
+from features import smiles_to_conjoint_features, smiles_to_features
 from preprocess import clean_dataframe
 from train_baseline import evaluate
 
@@ -26,13 +26,19 @@ def main():
     here = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("test_csv", help="Labeled CSV with the same columns as the training data")
-    parser.add_argument("--model", default=here / "models" / "random_forest.joblib")
+    parser.add_argument("--model", default=here / "models" / "improved_conjoint.joblib")
+    parser.add_argument("--features", choices=["conjoint", "descriptors"], default="conjoint")
     parser.add_argument("--output", default=here / "reports" / "test_report.txt")
     args = parser.parse_args()
 
     raw = pd.read_csv(args.test_csv)
     cleaned, stats = clean_dataframe(raw)
-    X, feature_names = smiles_to_features(cleaned["canonical_smiles"])
+    to_features = (
+        smiles_to_conjoint_features
+        if args.features == "conjoint"
+        else smiles_to_features
+    )
+    X, feature_names = to_features(cleaned["canonical_smiles"])
     y_true = cleaned["exp"].to_numpy(dtype=float)
 
     model = joblib.load(args.model)
@@ -43,7 +49,7 @@ def main():
         "Test set inspection report",
         f"File: {args.test_csv}",
         f"Model: {args.model}",
-        f"Features: {len(feature_names)} RDKit descriptors",
+        f"Features: {len(feature_names)} ({args.features} representation)",
         f"Rows in file: {len(raw)}   Rows used after cleaning: {len(cleaned)}",
         "Rows dropped during cleaning: " + ", ".join(
             f"{k}={v}" for k, v in stats.items() if k.startswith("dropped_")

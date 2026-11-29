@@ -1,0 +1,21 @@
+Literature-inspired improvement report
+Reference: Xie et al., Front Pharmacol 2020, DOI 10.3389/fphar.2020.606668
+Idea: concatenate complementary MACCS and ECFP4 fingerprints.
+Train rows: 3023   Validation rows: 755
+Split: the same scaffold split used by the baseline models.
+
+[descriptors only (baseline)] features=26
+  RMSE=0.8714  MAE=0.6551  R2=0.4871
+[MACCS keys only] features=167
+  RMSE=0.8624  MAE=0.6825  R2=0.4976
+[ECFP4 only] features=1024
+  RMSE=0.8972  MAE=0.6975  R2=0.4562
+[conjoint MACCS+ECFP] features=1191
+  RMSE=0.8336  MAE=0.6584  R2=0.5306
+[descriptors + conjoint] features=1217
+  RMSE=0.7089  MAE=0.5513  R2=0.6605
+
+Baseline descriptors-only RMSE: 0.8714
+Best representation: descriptors + conjoint (RMSE=0.7089)
+Best model saved to: C:\Users\user\WorkBuddy\2026-11-28-22-06-50\test\lipophilicity\models\improved_conjoint.joblib
+Lower RMSE/MAE and higher R2 are better.
