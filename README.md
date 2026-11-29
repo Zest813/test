@@ -129,6 +129,8 @@ python lipophilicity/evaluate_test.py path/to/test.csv --output lipophilicity/re
 
 我承诺：仓库中的代码与 README 所述功能相符，所呈现的结果真实、可复现，我对以上内容的真实性承担全部责任。
 
-签名：__________　日期：__________
+手写签名与日期见下方照片：
+
+![手写签名承诺照片](lipophilicity/commitment.jpg)
 
 （注：老师给出的模板编号从 9 直接跳到 11，这里保留原编号。）
